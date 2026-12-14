@@ -92,3 +92,128 @@ class budget_manager:
         except requests.execptions.RequestException as error:
             print(f"API Error: {error}")
             return None
+
+    def convert_balance(balance):
+        #converts current balance into a selected currency.
+
+        rates = fetch_exchange_rates()
+
+        if rates is None:
+            return
+
+        currency = input("Enter target currency code (EUR, GBP, CAD, JPY):").upper()
+
+        if currency not in rates:
+            print("Currency not found.")
+            return
+
+        converted_amount = balance * rates[currency]
+
+        print(f"\nCurrent Balance (USD): ${balance:.2f}")
+        print(
+            f"Converted Balance ({currency}): "
+            f"{converted_amount:.2f}"
+        )
+
+
+
+def create_transaction():
+    #collect transaction details and return a Transaction object.
+
+    try:
+        amount =  float(input("Enter amount: "))
+
+        if amount <=0:
+            print("Amount must be greater than zero.")
+            return None
+
+    except ValueError:
+        print(("Invalid amount entered."))
+        return None
+
+    print("\nAvailable Categories: ")
+    for category in CATEGORIES:
+        print("Invalid Category. ")
+        return None
+
+    transaction_type = input("Enter type (income/expenses): ").lower()
+
+    if transaction_type not in ["income", "expense"]:
+        print("Invalid transaction type.")
+        return None
+
+    date = datetime.now().strftime("%Y-%m-%d")
+
+    return Transaction(
+        amount,
+        category, 
+        transaction_type,
+        date
+    )
+
+def main():
+    #main program loop.
+
+    manager  = BudgetManager()
+
+    while True:
+
+        print("\n======== FINANCIAL TRACKER ========")
+        print("1. Log New Transaction")
+        print("2. View Transactions")
+        print("3. View Current Balance")
+        print("4. Convert Balance to Currency")
+        print("5. View Unique Categories")
+        print("6. Exit")
+
+        choice = input("Choose an option: ")  
+
+        if choice == "1":
+
+            transaction = create_transaction()
+
+            if transaction:
+                manager.add_transaction(transaction)
+                print("Transaction added successfully.")
+
+        elif choice == "2":
+            manager.view_transactions()
+
+        elif choice == "3":
+
+            income = manager.calculate_total_income()
+            expenses = manager.calculate_total_expenses()
+            balance = manager.calculate_balance()
+
+            print("\n--- Financial Summary ---")
+            print(f"Total Income: ${income:.2f}")
+            print(f"Total Expenses: ${expenses:.2f}")
+            print(f"Net Balance: ${balance:.2f}")
+
+        elif choice == "4":
+
+            balance = manager.calculate_balance()
+            convert_balance(balance)
+
+        elif choice == "5":
+
+            categories = manager.get_unique_categories()
+
+            if categories:
+                print("\nUnique Categories Used:")
+                for category in categories:
+                    print(category)
+            else:
+                print("No categories available.")
+
+        elif choice == "6":
+            print("Exiting Financial Tracker...")
+            break
+
+        else:
+            print("Invalid menu option. Try again.")
+
+
+if __name__ == "__main__":
+    main()
+
