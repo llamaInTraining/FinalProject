@@ -10,7 +10,7 @@ CATEGORIES = (
     "Entertainment"
 )
 
-class transaction:
+class Transaction:
 
     def __init__(self, amount, category, transaction_type, date):
         self.amount = amount
@@ -23,16 +23,16 @@ class transaction:
             f"{self.date} | "
             f"{self.transaction_type.upper()} | "
             f"{self.category} | "
-            f"{self.amount:.2f}"
+            f"${self.amount:.2f}"
         )
 
-class budget_manager:
+class BudgetManager:
 
     def __init__(self):
         self.transactions = []
 
     def add_transaction(self, transaction):
-        self.transaction.append(transaction)
+        self.transactions.append(transaction)
 
     def view_transactions(self):
         if not self.transactions:
@@ -48,6 +48,13 @@ class budget_manager:
             transaction.amount
             for transaction in self.transactions
             if transaction.transaction_type == "income"
+        )
+
+    def calculate_total_expenses(self):
+        return sum(
+            transaction.amount
+            for transaction in self.transactions
+            if transaction.transaction_type == "expense"
         )
 
     def calculate_balance(self):
@@ -73,46 +80,53 @@ class budget_manager:
             for transaction in self.transactions
         }
 
-    def fetch_exchange_rates(self):
+def fetch_exchange_rates():
         #fetches live exchange rates from public API
 
-        url = "https://open.er-api.com/v6/latest/USD"
+    url = "https://open.er-api.com/v6/latest/USD"
 
-        try: 
-            response = request.get(url, timeout=10)
-            response.raise_for_status()
+    try: 
+        response = requests.get(url, timeout=10)
 
-            data = response.json()
+        #print("status Code: ", response.status_code)
+        response.raise_for_status()
 
-            if data["result"] != "success":
-                print("Failed to retrieve exchange rates.")
-                return None
-
-            return data["rates"]
-        except requests.execptions.RequestException as error:
-            print(f"API Error: {error}")
+        data = response.json()
+        if data["result"] != "success":
+            print("failed to retrieve exchznge rates.")
             return None
 
-    def convert_balance(balance):
-        #converts current balance into a selected currency.
+        return data["rates"]
+        
+    except requests.exceptions.RequestException as error:
+        print(f"API Error: {error}")
+        return None
 
-        rates = fetch_exchange_rates()
+def convert_balance(balance):
+    #converts current balance into a selected currency.
 
-        if rates is None:
-            return
+     #print("convert_balance started")  
 
-        currency = input("Enter target currency code (EUR, GBP, CAD, JPY):").upper()
+    rates = fetch_exchange_rates()
 
-        if currency not in rates:
-            print("Currency not found.")
-            return
+    #print("RATES ARE NONE")
 
-        converted_amount = balance * rates[currency]
+    if rates is None:
+        #print("rates are none")
+        return
 
-        print(f"\nCurrent Balance (USD): ${balance:.2f}")
-        print(
-            f"Converted Balance ({currency}): "
-            f"{converted_amount:.2f}"
+    currency = input("Enter target currency code (EUR, GBP, CAD, JPY):").upper()
+
+    if currency not in rates:
+        print("Currency not found.")
+        return
+
+    converted_amount = balance * rates[currency]
+
+    print(f"\nCurrent Balance (USD): ${balance:.2f}")
+    print(
+        f"Converted Balance ({currency}): "
+        f"{converted_amount:.2f}"
         )
 
 
@@ -132,7 +146,13 @@ def create_transaction():
         return None
 
     print("\nAvailable Categories: ")
+
     for category in CATEGORIES:
+        print("-", category)
+
+    category = input("Enter category: ").title()
+
+    if category not in CATEGORIES:
         print("Invalid Category. ")
         return None
 
